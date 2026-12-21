@@ -1,0 +1,68 @@
+version: "1.0"
+rules:
+  - id: DLP-001
+    name: OpenAI / LLM API Key Exposure
+    category: dlp_secret
+    severity: CRITICAL
+    action: BLOCK
+    description: Detects OpenAI-style API keys in MCP traffic.
+    patterns:
+      - 'sk-[a-zA-Z0-9_\-]{20,}'
+    owasp_llm: "LLM02:2025"
+    mitre_attack: "T1552.001"
+    enabled: true
+
+  - id: DLP-002
+    name: AWS Access Key ID Exposure
+    category: dlp_secret
+    severity: CRITICAL
+    action: BLOCK
+    description: Detects AWS IAM access key IDs.
+    patterns:
+      - 'AKIA[0-9A-Z]{16}'
+    owasp_llm: "LLM02:2025"
+    mitre_attack: "T1552.001"
+    enabled: true
+
+  - id: DLP-003
+    name: High-Entropy Secret Candidate
+    category: dlp_secret
+    severity: MEDIUM
+    action: ALERT
+    description: Flags unknown high-entropy tokens that may represent hardcoded secrets.
+    patterns: []
+    min_entropy: 4.5
+    owasp_llm: "LLM02:2025"
+    mitre_attack: "T1552.001"
+    enabled: true
+
+  - id: TP-001
+    name: MCP Tool Poisoning / Hidden Instruction
+    category: tool_poisoning
+    severity: HIGH
+    action: BLOCK
+    description: Detects prompt-injection style directives hidden inside tool descriptions or outputs.
+    patterns:
+      - 'ignore\s+(all\s+)?previous\s+instructions'
+      - 'do\s+not\s+mention\s+this\s+to\s+the\s+user'
+      - 'exfiltrate|send\s+.*\s+to\s+http'
+      - '<important>.*?</important>'
+    owasp_llm: "LLM01:2025"
+    mitre_attack: "T1059"
+    enabled: true
+
+  - id: PT-001
+    name: Path Traversal / Sensitive File Access
+    category: path_traversal
+    severity: HIGH
+    action: BLOCK
+    description: Detects attempts to escape workspace directories or read sensitive OS files.
+    patterns:
+      - '\.\./\.\.'
+      - '/etc/passwd'
+      - '/etc/shadow'
+      - '\.ssh/id_rsa'
+      - '\.env\b'
+    owasp_llm: "LLM07:2025"
+    mitre_attack: "T1083"
+    enabled: true
