@@ -38,6 +38,17 @@ Real-time inline Man-in-the-Middle (MitM) security proxy for **Model Context Pro
 └── pyproject.toml
 ```
 
+## Screenshots
+
+### Active Detection Rules
+![Active Detection Rules](rules-table.png)
+
+### Live Attack Blocking (Tool Poisoning & DLP)
+![Live Attack Blocking](live-demo-blocking.png)
+
+### SOC / ECS Telemetry Output
+![SOC Telemetry Output](soc-telemetry-ecs.png)
+
 ## Quick Start
 
 ### 1. Installation
