@@ -82,6 +82,7 @@ Inspect generated SOC telemetry:
 ```bash
 cat logs/security_events.jsonl | jq .
 ```
+![CI](https://github.com/michal-bowanko/mcp-security-proxy/actions/workflows/ci.yml/badge.svg)
 
 ## Example Rules
 
