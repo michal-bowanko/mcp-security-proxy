@@ -1,0 +1,18 @@
+{
+  "servers": {
+    "demo-protected": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/bin/mcp-proxy",
+      "args": [
+        "run",
+        "--rules",
+        "${workspaceFolder}/rules/default_rules.yaml",
+        "--log",
+        "${workspaceFolder}/logs/security_events.jsonl",
+        "--",
+        "${workspaceFolder}/.venv/bin/python3",
+        "${workspaceFolder}/target_server/vulnerable_server.py"
+      ]
+    }
+  }
+}
