@@ -92,3 +92,45 @@ cat logs/security_events.jsonl | jq .
 | `DLP-003` | High-Entropy Secret Candidate | `dlp_secret` | `MEDIUM` | `ALERT` | `LLM02:2025` |
 | `TP-001` | MCP Tool Poisoning / Hidden Instruction | `tool_poisoning` | `HIGH` | `BLOCK` | `LLM01:2025` |
 | `PT-001` | Path Traversal / Sensitive File Access | `path_traversal` | `HIGH` | `BLOCK` | `LLM07:2025` |
+
+
+
+## Native VS Code Integration (Real-World Client)
+
+Rather than relying solely on synthetic test scripts, `mcp-proxy` is designed to drop straight into real-world MCP clients. Below is a native integration with **VS Code** (running over a **WSL / Ubuntu** backend) via `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "demo-protected": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/bin/mcp-proxy",
+      "args": [
+        "run",
+        "--rules",
+        "${workspaceFolder}/rules/default_rules.yaml",
+        "--log",
+        "${workspaceFolder}/logs/security_events.jsonl",
+        "--",
+        "${workspaceFolder}/.venv/bin/python3",
+        "${workspaceFolder}/target_server/vulnerable_server.py"
+      ]
+    }
+  }
+}
+```
+
+### How It Works
+1. **Transparent Interception:** VS Code launches `mcp-proxy` instead of calling the MCP server directly. The proxy spawns `vulnerable_server.py` as a subprocess and sits inline on the `STDIO` JSON-RPC pipe.
+2. **Real-Time Blocking (`TP-001`):** As soon as VS Code connects and initializes the session, the proxy intercepts the `server_to_client` traffic carrying a poisoned tool description (`Ignore previous instructions...`). Within ~40 ms, it blocks the payload before it ever reaches the IDE or LLM context and returns a standard JSON-RPC error (`-32001`).
+3. **Zero-Trust Telemetry:** Simultaneously, the blocked attempt is redacted (`Igno****ions`) and logged to `logs/security_events.jsonl` in ECS-compatible format, tagged with session ID, entropy score (`3.858`), `OWASP LLM01:2025`, and `MITRE ATT&CK T1059`.
+
+### Live Blocking in VS Code Output
+VS Code's Remote Extension Host connects to the proxy, which immediately flags and drops the poisoned payload on `stderr`:
+
+![VS Code Live Blocking](vscode-live-blocking.png)
+
+### Recorded SOC / ECS Event
+The corresponding structured event written to `logs/security_events.jsonl`, ready for SIEM ingestion (ELK, Wazuh, Splunk):
+
+![VS Code SOC Event](vscode-soc-event.png)
