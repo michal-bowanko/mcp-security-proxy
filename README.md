@@ -1,5 +1,6 @@
 # MCP Security Proxy & DLP
 ![CI](https://github.com/michal-bowanko/mcp-security-proxy/actions/workflows/ci.yml/badge.svg)
+
 Real-time inline Man-in-the-Middle (MitM) security proxy for **Model Context Protocol (MCP)** STDIO traffic. Designed to protect AI agents from **Tool Poisoning**, **Path Traversal**, and **DLP secret exposure** with structured SOC/ECS telemetry.
 
 ## Architecture
